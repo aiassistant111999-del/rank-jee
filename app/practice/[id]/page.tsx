@@ -1,0 +1,84 @@
+"use client";
+
+import { useState } from "react";
+import { QuestionCard } from "@/components/QuestionCard";
+import { AnswerPanel } from "@/components/AnswerPanel";
+import { ProgressBar } from "@/components/ProgressBar";
+import AgentPanel from "@/components/AgentPanel";
+import { useAgent } from "@/hooks/useAgent";
+import { ArrowRight, Target } from "lucide-react";
+
+export default function PracticeScreen() {
+  const [selected, setSelected] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [correct, setCorrect] = useState<boolean | null>(null);
+  
+  const { agentState, loading, runAgent } = useAgent("user_1");
+
+  const handleSubmit = () => {
+    setSubmitted(true);
+    const isCorrect = selected === "B"; 
+    setCorrect(isCorrect);
+    
+    // Automatically trigger the intelligent backend
+    runAgent();
+  };
+
+  return (
+    <div className="min-h-screen bg-neutral-950 text-white flex flex-col xl:flex-row font-sans">
+      <div className="w-full xl:w-2/3 p-6 md:p-10 flex flex-col border-r border-neutral-900 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-neutral-950 via-neutral-950 to-black">
+        <header className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+           <div>
+             <h2 className="text-2xl font-bold flex items-center gap-2"><Target className="text-blue-500" /> Deep Practice Engaged</h2>
+             <p className="text-neutral-500 text-sm mt-1">Algorithm adapting live to your cognitive responses.</p>
+           </div>
+           <div className="w-full md:w-64">
+             <div className="flex justify-between text-xs text-neutral-400 font-mono font-semibold mb-2 tracking-wide">
+               <span>SESSION PROGRESS</span>
+               <span className="text-blue-400">35%</span>
+             </div>
+             <ProgressBar value={35} />
+           </div>
+        </header>
+
+        <QuestionCard question="A rigid body starts from rest and accelerates uniformly at 4 m/s². What is its velocity after traversing 50 meters?" />
+
+        <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+          {["A", "B", "C", "D"].map((opt) => (
+            <button
+              key={opt}
+              onClick={() => !submitted && setSelected(opt)}
+              disabled={submitted}
+              className={`p-5 rounded-2xl flex items-center justify-between text-left transition-all font-bold border-2
+                ${selected === opt ? 'border-blue-500 bg-blue-900/20 text-blue-200' : 'border-neutral-800 bg-neutral-900 hover:border-neutral-600 text-neutral-300'}
+                ${submitted && opt === "B" ? 'border-emerald-500 bg-emerald-900/20 text-emerald-300 shadow-[0_0_15px_rgba(16,185,129,0.2)]' : ''}
+              `}
+            >
+              <span className="flex items-center gap-3">
+                 <span className={`flex items-center justify-center w-8 h-8 rounded-lg text-sm ${selected === opt ? 'bg-blue-600 text-white' : 'bg-neutral-800 text-neutral-400'}`}>{opt}</span>
+              </span>
+              {opt === "A" && <span className="opacity-80 font-mono">10 m/s</span>}
+              {opt === "B" && <span className="opacity-80 font-mono">20 m/s</span>}
+              {opt === "C" && <span className="opacity-80 font-mono">40 m/s</span>}
+              {opt === "D" && <span className="opacity-80 font-mono">80 m/s</span>}
+            </button>
+          ))}
+        </div>
+
+        {!submitted && selected && (
+           <button onClick={handleSubmit} className="mt-10 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-5 rounded-2xl transition-all shadow-[0_0_30px_rgba(79,70,229,0.3)] active:scale-[0.98] flex justify-center items-center gap-2 text-lg">
+             Submit Diagnostics <ArrowRight size={20} />
+           </button>
+        )}
+
+        {submitted && (
+           <AnswerPanel correct={correct} />
+        )}
+      </div>
+
+      <div className="w-full xl:w-1/3 bg-black flex flex-col p-6 border-t xl:border-l xl:border-t-0 border-neutral-900">
+        <AgentPanel agentState={agentState} loading={loading} />
+      </div>
+    </div>
+  );
+}
